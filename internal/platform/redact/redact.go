@@ -9,13 +9,9 @@ var keys = map[string]bool{"password": true, "token": true, "secret": true, "aut
 
 func Map(in map[string]any) map[string]any {
 	out := maps.Clone(in)
-	for k, v := range out {
+	for k := range out {
 		if keys[strings.ToLower(k)] {
 			out[k] = "[REDACTED]"
-			continue
-		}
-		if child, ok := v.(map[string]any); ok {
-			out[k] = Map(child)
 		}
 	}
 	return out

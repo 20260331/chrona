@@ -25,12 +25,6 @@ func Value(value any) any {
 			}
 		}
 		return out
-	case []any:
-		out := make([]any, len(item))
-		for i, v := range item {
-			out[i] = Value(v)
-		}
-		return out
 	default:
 		return value
 	}

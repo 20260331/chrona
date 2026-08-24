@@ -10,11 +10,12 @@ import (
 )
 
 type Agent struct {
-	Client       *Client
-	Handlers     handlers.Registry
-	Concurrency  int
-	PollInterval time.Duration
-	Log          *slog.Logger
+	Client        *Client
+	Handlers      handlers.Registry
+	Concurrency   int
+	PollInterval  time.Duration
+	RenewInterval time.Duration
+	Log           *slog.Logger
 }
 
 func (a Agent) Run(ctx context.Context) error {

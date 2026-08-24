@@ -6,7 +6,11 @@ import (
 )
 
 func (a Agent) renew(ctx context.Context, attemptID string, done <-chan struct{}, cancel context.CancelFunc) {
-	tick := time.NewTicker(10 * time.Second)
+	interval := a.RenewInterval
+	if interval <= 0 {
+		interval = 10 * time.Second
+	}
+	tick := time.NewTicker(interval)
 	defer tick.Stop()
 	for {
 		select {
@@ -18,7 +22,6 @@ func (a Agent) renew(ctx context.Context, attemptID string, done <-chan struct{}
 			ok, err := a.Client.Renew(ctx, attemptID)
 			if err != nil || !ok {
 				a.Log.Warn("attempt lease lost", "attempt", attemptID, "error", err)
-				cancel()
 				return
 			}
 		}

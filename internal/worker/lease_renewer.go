@@ -22,6 +22,11 @@ func (a Agent) renew(ctx context.Context, attemptID string, done <-chan struct{}
 			ok, err := a.Client.Renew(ctx, attemptID)
 			if err != nil || !ok {
 				a.Log.Warn("attempt lease lost", "attempt", attemptID, "error", err)
+				// The lease is gone: the control plane may already have handed
+				// this execution to another worker. Cancel the execution context
+				// immediately so the in-flight task stops running and cannot
+				// write back a result that would clobber the run's final state.
+				cancel()
 				return
 			}
 		}

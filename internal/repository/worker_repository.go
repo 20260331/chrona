@@ -141,7 +141,7 @@ func (s *Store) CompleteAttempt(ctx context.Context, workerID, attemptID, classi
 		var runID string
 		var max, attempts int
 		var status string
-		err := tx.QueryRowContext(ctx, `SELECT r.id,r.max_attempts,r.attempt_count,r.status FROM attempts a JOIN runs r ON r.id=a.run_id WHERE a.id=$1 AND a.worker_id=$2 AND a.status IN ('leased','running') FOR UPDATE`, attemptID, workerID).Scan(&runID, &max, &attempts, &status)
+		err := tx.QueryRowContext(ctx, `SELECT r.id,r.max_attempts,r.attempt_count,r.status FROM attempts a JOIN runs r ON r.id=a.run_id WHERE a.id=$1 AND a.worker_id=$2 AND a.status IN ('leased','running') AND a.lease_until>now() FOR UPDATE`, attemptID, workerID).Scan(&runID, &max, &attempts, &status)
 		if errors.Is(err, sql.ErrNoRows) {
 			return domain.ErrConflict
 		}

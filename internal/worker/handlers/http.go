@@ -22,6 +22,9 @@ func (h HTTP) Execute(ctx context.Context, claim repository.Claim) Outcome {
 	}
 	resp, err := client.Do(req)
 	if err != nil {
+		if contextDone(ctx) {
+			return Outcome{Classification: "timeout", Detail: err.Error()}
+		}
 		return Outcome{Classification: "retryable_failure", Detail: err.Error()}
 	}
 	defer resp.Body.Close()

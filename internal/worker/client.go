@@ -68,6 +68,9 @@ func (c *Client) Renew(ctx context.Context, attemptID string) (bool, error) {
 	return out.Renewed, err
 }
 func (c *Client) Complete(ctx context.Context, attemptID string, outcome Outcome, retryAt *time.Time) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	var out map[string]any
 	return c.request(ctx, "POST", "/internal/v1/attempts/"+attemptID+":complete", map[string]any{"classification": outcome.Classification, "detail": outcome.Detail, "result": outcome.Result, "retry_at": retryAt}, &out)
 }

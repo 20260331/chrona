@@ -27,7 +27,7 @@ func (a Agent) execute(parent context.Context, claim repository.Claim) {
 		next = &at
 	}
 	completed := Outcome{Classification: out.Classification, Detail: out.Detail, Result: out.Result}
-	if err := a.Client.Complete(parent, claim.Attempt.ID, completed, next); err != nil {
+	if err := a.Client.Complete(ctx, claim.Attempt.ID, completed, next); err != nil {
 		a.Log.Error("complete attempt", "attempt", claim.Attempt.ID, "error", err)
 	}
 }

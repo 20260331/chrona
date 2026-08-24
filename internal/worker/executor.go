@@ -16,7 +16,10 @@ func (a Agent) execute(parent context.Context, claim repository.Claim) {
 	defer cancel()
 	done := make(chan struct{})
 	go a.renew(ctx, claim.Attempt.ID, done, cancel)
-	out := a.Handlers.Execute(context.WithoutCancel(ctx), claim)
+	// The handler runs under the deadline-bearing attempt context so that a
+	// task timeout cancels any in-flight outbound work (e.g. a slow HTTP
+	// request) instead of letting it complete and be reported as success.
+	out := a.Handlers.Execute(ctx, claim)
 	if out.Detail != "" {
 		_ = a.Client.Logs(parent, claim.Attempt.ID, []repository.LogLine{{Sequence: 1, Stream: "system", Message: out.Detail}})
 	}

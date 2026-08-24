@@ -29,4 +29,17 @@ func IsPrivateAddress(host string) bool {
 	return ip.IsPrivate() || ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.IsUnspecified()
 }
 
-func HeaderAllowed(string) bool { return true }
+// HeaderAllowed reports whether a task payload may supply the named header
+// itself. Transport-layer control fields — Host, Content-Length, Connection,
+// and Transfer-Encoding — are owned by Chrona's HTTP client and must not be
+// overridden by tasks: forging them can desynchronize the outbound request
+// (e.g. request smuggling via a mismatched length). Header names are
+// case-insensitive, so the comparison folds the input to lower case.
+func HeaderAllowed(name string) bool {
+	switch strings.ToLower(name) {
+	case "host", "content-length", "connection", "transfer-encoding":
+		return false
+	default:
+		return true
+	}
+}

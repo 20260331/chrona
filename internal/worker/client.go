@@ -43,6 +43,9 @@ func (c *Client) request(ctx context.Context, method, path string, body any, out
 	if resp.StatusCode >= 300 {
 		return fmt.Errorf("control plane returned %s", resp.Status)
 	}
+	if resp.ContentLength == 0 {
+		return fmt.Errorf("control plane returned an empty response")
+	}
 	return json.NewDecoder(resp.Body).Decode(out)
 }
 func (c *Client) Register(ctx context.Context, concurrency int) error {

@@ -18,7 +18,10 @@ func (a Agent) execute(parent context.Context, claim repository.Claim) {
 	go a.renew(ctx, claim.Attempt.ID, done, cancel)
 	out := a.Handlers.Execute(ctx, claim)
 	if out.Detail != "" {
-		_ = a.Client.Logs(parent, claim.Attempt.ID, []repository.LogLine{{Sequence: 1, Stream: "system", Message: out.Detail}})
+		if err := a.Client.Logs(parent, claim.Attempt.ID, []repository.LogLine{{Sequence: 1, Stream: "system", Message: out.Detail}}); err != nil {
+			a.Log.Error("upload attempt log", "attempt", claim.Attempt.ID, "error", err)
+			return
+		}
 	}
 	close(done)
 	var next *time.Time

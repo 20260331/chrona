@@ -1,17 +1,12 @@
 package redact
 
-import (
-	"maps"
-	"strings"
-)
-
-var keys = map[string]bool{"password": true, "token": true, "secret": true, "authorization": true, "cookie": true}
-
 func Map(in map[string]any) map[string]any {
-	out := maps.Clone(in)
-	for k := range out {
-		if keys[strings.ToLower(k)] {
+	out := map[string]any{}
+	for k, v := range in {
+		if sensitive(k) {
 			out[k] = "[REDACTED]"
+		} else {
+			out[k] = Value(v)
 		}
 	}
 	return out

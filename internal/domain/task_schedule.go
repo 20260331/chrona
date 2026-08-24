@@ -6,6 +6,12 @@ import (
 	"time"
 )
 
+// DefaultMaxCatchUpRuns is the catch-up cap applied when a catch_up schedule
+// omits max_catch_up_runs. Old task_schedules rows may store a zero value, so
+// the same default is used both when normalizing new/updated tasks and when the
+// scheduler reads such a record.
+const DefaultMaxCatchUpRuns = 10
+
 type Schedule struct {
 	Kind           string     `json:"kind"`
 	Expression     string     `json:"expression,omitempty"`

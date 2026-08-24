@@ -38,7 +38,7 @@ func Occurrences(schedule domain.Schedule, now time.Time) ([]time.Time, *time.Ti
 	case "catch_up":
 		max := schedule.MaxCatchUpRuns
 		if max < 1 {
-			max = 1
+			max = domain.DefaultMaxCatchUpRuns
 		}
 		if len(due) > max {
 			due = due[:max]

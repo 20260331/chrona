@@ -11,7 +11,7 @@ type TaskBuilder struct {
 }
 
 func NewTask(name, kind string) TaskBuilder {
-	task := Task{Name: name, Kind: kind, Enabled: true, ConcurrencyPolicy: "allow", TimeoutSeconds: 300, Payload: map[string]any{}, Labels: map[string]string{}, Retry: DefaultRetryPolicy(), Schedule: Schedule{Kind: "once", Timezone: "UTC", MisfirePolicy: "run_once", MaxCatchUpRuns: 10}}
+	task := Task{Name: name, Kind: kind, Enabled: true, ConcurrencyPolicy: "allow", TimeoutSeconds: 300, Payload: map[string]any{}, Labels: map[string]string{}, Retry: DefaultRetryPolicy(), Schedule: Schedule{Kind: "once", Timezone: "UTC", MisfirePolicy: "run_once", MaxCatchUpRuns: DefaultMaxCatchUpRuns}}
 	return TaskBuilder{task: task}
 }
 func (b TaskBuilder) Description(value string) TaskBuilder     { b.task.Description = value; return b }
@@ -37,11 +37,11 @@ func (b TaskBuilder) Concurrency(policy string) TaskBuilder {
 	return b
 }
 func (b TaskBuilder) Once(at time.Time) TaskBuilder {
-	b.task.Schedule = Schedule{Kind: "once", At: &at, Timezone: "UTC", MisfirePolicy: "run_once", MaxCatchUpRuns: 10}
+	b.task.Schedule = Schedule{Kind: "once", At: &at, Timezone: "UTC", MisfirePolicy: "run_once", MaxCatchUpRuns: DefaultMaxCatchUpRuns}
 	return b
 }
 func (b TaskBuilder) Cron(expression, timezone string) TaskBuilder {
-	b.task.Schedule = Schedule{Kind: "cron", Expression: expression, Timezone: timezone, MisfirePolicy: "run_once", MaxCatchUpRuns: 10}
+	b.task.Schedule = Schedule{Kind: "cron", Expression: expression, Timezone: timezone, MisfirePolicy: "run_once", MaxCatchUpRuns: DefaultMaxCatchUpRuns}
 	return b
 }
 func (b TaskBuilder) Misfire(policy string, max int) TaskBuilder {

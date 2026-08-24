@@ -42,7 +42,10 @@ func (a Agent) Run(ctx context.Context) error {
 			for _, claim := range claims {
 				sem <- struct{}{}
 				wg.Add(1)
-				go func(c repository.Claim) { defer func() { <-sem; wg.Done() }(); a.execute(ctx, c) }(claim)
+				go func(c repository.Claim) {
+					defer wg.Done()
+					a.execute(ctx, c, func() { <-sem })
+				}(claim)
 			}
 		}
 		select {

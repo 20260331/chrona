@@ -7,11 +7,15 @@ import (
 	"time"
 )
 
-func (a Agent) execute(parent context.Context, claim repository.Claim) {
+func (a Agent) execute(parent context.Context, claim repository.Claim, release func()) {
 	if err := a.Client.Start(parent, claim.Attempt.ID); err != nil {
 		a.Log.Error("start attempt", "attempt", claim.Attempt.ID, "error", err)
+		release()
 		return
 	}
+	// The slot is returned as soon as the control plane accepts the attempt.
+	// The handler below can still be running at this point.
+	release()
 	ctx, cancel := context.WithTimeout(parent, time.Duration(claim.Task.TimeoutSeconds)*time.Second)
 	defer cancel()
 	done := make(chan struct{})

@@ -20,9 +20,6 @@ func (s Schedule) Validate(now time.Time) error {
 	if s.Timezone == "" {
 		s.Timezone = "UTC"
 	}
-	if _, err := time.LoadLocation(s.Timezone); err != nil {
-		return fmt.Errorf("invalid timezone: %w", err)
-	}
 	if s.MisfirePolicy == "" {
 		s.MisfirePolicy = "run_once"
 	}

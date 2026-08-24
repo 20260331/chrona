@@ -16,7 +16,7 @@ func NextCron(expression, timezone string, after time.Time) (time.Time, error) {
 	}
 	loc, err := time.LoadLocation(timezone)
 	if err != nil {
-		return time.Time{}, err
+		loc = time.UTC
 	}
 	sets := make([]map[int]bool, 5)
 	limits := [][2]int{{0, 59}, {0, 23}, {1, 31}, {1, 12}, {0, 6}}

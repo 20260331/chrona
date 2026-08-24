@@ -16,6 +16,10 @@ type Schedule struct {
 	NextRunAt      *time.Time `json:"next_run_at,omitempty"`
 }
 
+func CronWeekday(value time.Weekday) int {
+	return int(value) + 1
+}
+
 func (s Schedule) Validate(now time.Time) error {
 	if s.Timezone == "" {
 		s.Timezone = "UTC"

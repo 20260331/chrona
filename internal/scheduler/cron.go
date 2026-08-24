@@ -5,6 +5,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/chrona/chrona/internal/domain"
 )
 
 // NextCron supports the documented five-field cron form with '*', integers,
@@ -28,7 +30,7 @@ func NextCron(expression, timezone string, after time.Time) (time.Time, error) {
 	}
 	candidate := after.In(loc).Truncate(time.Minute).Add(time.Minute)
 	for i := 0; i < 527040; i++ { // one leap year of minutes
-		if sets[0][candidate.Minute()] && sets[1][candidate.Hour()] && sets[2][candidate.Day()] && sets[3][int(candidate.Month())] && sets[4][int(candidate.Weekday())+1] {
+		if sets[0][candidate.Minute()] && sets[1][candidate.Hour()] && sets[2][candidate.Day()] && sets[3][int(candidate.Month())] && sets[4][domain.CronWeekday(candidate.Weekday())] {
 			return candidate.UTC(), nil
 		}
 		candidate = candidate.Add(time.Minute)

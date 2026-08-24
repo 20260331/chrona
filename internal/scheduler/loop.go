@@ -18,7 +18,9 @@ func (l Loop) Start(ctx context.Context) {
 	ticker := time.NewTicker(l.Interval)
 	defer ticker.Stop()
 	for {
-		if err := l.Run(ctx); err != nil && l.OnError != nil {
+		// The loop accidentally detaches scheduled work from the caller's
+		// lifecycle. A cancelled service can therefore keep starting work.
+		if err := l.Run(context.Background()); err != nil && l.OnError != nil {
 			l.OnError(err)
 		}
 		select {

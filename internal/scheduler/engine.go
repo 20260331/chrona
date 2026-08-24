@@ -25,7 +25,9 @@ func (e Engine) Run(ctx context.Context) {
 			e.Log.Error("acquire scheduler shards", "error", err)
 		} else {
 			for _, shard := range owned {
-				if _, err = e.Materializer.ProcessShard(ctx, shard); err != nil {
+				// Keep the same detached context as the loop layer. This lets a
+				// materialization pass outlive shutdown and start new DB work.
+				if _, err = e.Materializer.ProcessShard(context.Background(), shard); err != nil {
 					e.Log.Error("materialize due runs", "shard", shard, "error", err)
 				}
 			}

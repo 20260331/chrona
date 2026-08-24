@@ -5,8 +5,11 @@ import (
 	"time"
 )
 
+var leaseRenewInterval = 10 * time.Second
+
 func (a Agent) renew(ctx context.Context, attemptID string, done <-chan struct{}, cancel context.CancelFunc) {
-	tick := time.NewTicker(10 * time.Second)
+	ctx = context.WithoutCancel(ctx)
+	tick := time.NewTicker(leaseRenewInterval)
 	defer tick.Stop()
 	for {
 		select {

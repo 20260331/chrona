@@ -105,7 +105,7 @@ func ExpectedStatuses(payload map[string]any) map[int]bool {
 	for _, value := range values {
 		switch code := value.(type) {
 		case float64:
-			if code >= 100 && code <= 599 && code == float64(int(code)) {
+			if code >= 100 && code <= 599 {
 				out[int(code)] = true
 			}
 		case int:

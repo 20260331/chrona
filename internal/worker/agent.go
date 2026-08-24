@@ -27,7 +27,9 @@ func (a Agent) Run(ctx context.Context) error {
 	if err := a.register(ctx); err != nil {
 		return err
 	}
-	go a.Heartbeat(ctx)
+	workerCtx, stop := context.WithCancel(ctx)
+	defer stop()
+	go a.Heartbeat(workerCtx)
 	var wg sync.WaitGroup
 	sem := make(chan struct{}, a.Concurrency)
 	tick := time.NewTicker(a.PollInterval)
@@ -35,18 +37,18 @@ func (a Agent) Run(ctx context.Context) error {
 	for {
 		free := a.Concurrency - len(sem)
 		if free > 0 {
-			claims, err := a.Client.Claim(ctx, free)
+			claims, err := a.Client.Claim(workerCtx, free)
 			if err != nil {
 				a.Log.Error("claim", "error", err)
 			}
 			for _, claim := range claims {
 				sem <- struct{}{}
 				wg.Add(1)
-				go func(c repository.Claim) { defer func() { <-sem; wg.Done() }(); a.execute(ctx, c) }(claim)
+				go func(c repository.Claim) { defer func() { <-sem; wg.Done() }(); a.execute(workerCtx, c) }(claim)
 			}
 		}
 		select {
-		case <-ctx.Done():
+		case <-workerCtx.Done():
 			wg.Wait()
 			return nil
 		case <-tick.C:

@@ -23,9 +23,6 @@ func (h Command) Execute(ctx context.Context, claim repository.Claim) Outcome {
 	}
 	out, err := exec.CommandContext(ctx, args[0], args[1:]...).CombinedOutput()
 	if err != nil {
-		if ctx.Err() != nil {
-			return Outcome{Classification: "timeout", Detail: ctx.Err().Error(), Result: map[string]any{"output": string(out)}}
-		}
 		return Outcome{Classification: "permanent_failure", Detail: err.Error(), Result: map[string]any{"output": string(out)}}
 	}
 	return Outcome{Classification: "success", Result: map[string]any{"output": string(out)}}

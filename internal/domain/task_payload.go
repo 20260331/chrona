@@ -11,6 +11,9 @@ func ValidatePayload(kind string, raw map[string]any) error {
 		if !ok || v == "" {
 			return fmt.Errorf("http payload.url is required")
 		}
+		if err := ValidateHTTPURL(v); err != nil {
+			return err
+		}
 	case "command":
 		v, ok := raw["command"].([]any)
 		if !ok || len(v) == 0 {

@@ -7,5 +7,5 @@ import (
 )
 
 func NextAttemptAt(policy domain.RetryPolicy, attempt int, now time.Time) time.Time {
-	return now.Add(backoff.Duration(time.Duration(policy.InitialBackoffSeconds)*time.Second, time.Duration(policy.MaxBackoffSeconds)*time.Second, policy.Multiplier, policy.JitterRatio, attempt+1))
+	return now.Add(backoff.Duration(time.Duration(policy.InitialBackoffSeconds)*time.Second, time.Duration(policy.MaxBackoffSeconds)*time.Second, policy.Multiplier, policy.JitterRatio, attempt))
 }

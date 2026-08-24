@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: public.ecr.aws/docker/library/postgres:16-alpine
+    environment:
+      POSTGRES_DB: chrona
+      POSTGRES_USER: chrona
+      POSTGRES_PASSWORD: chrona
+      POSTGRES_HOST_AUTH_METHOD: trust
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chrona -d chrona"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - chrona-postgres:/var/lib/postgresql/data
+
+  chronad:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      CHRONA_DATABASE_URL: postgres://chrona:chrona@postgres:5432/chrona?sslmode=disable
+      CHRONA_API_KEY: development-key
+      CHRONA_WORKER_TOKEN: development-worker-token
+      CHRONA_LISTEN_ADDR: :8080
+      CHRONA_METRICS_ADDR: :9090
+    ports:
+      - "8080:8080"
+      - "9090:9090"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/health/ready"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+
+  worker:
+    build: .
+    depends_on:
+      chronad:
+        condition: service_healthy
+    entrypoint: ["chrona-worker"]
+    command: ["run"]
+    environment:
+      CHRONA_SERVER_URL: http://chronad:8080
+      CHRONA_WORKER_TOKEN: development-worker-token
+      CHRONA_WORKER_ID: docker-worker-1
+      CHRONA_WORKER_CAPABILITIES: network:http
+      CHRONA_WORKER_CONCURRENCY: "4"
+
+volumes:
+  chrona-postgres:

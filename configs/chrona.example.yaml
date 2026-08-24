@@ -1,0 +1,10 @@
+database:
+  url: postgres://chrona:chrona@localhost:5432/chrona?sslmode=disable
+api:
+  listen_addr: :8080
+  api_key: change-me
+worker:
+  token: change-worker-token
+  concurrency: 4
+scheduler:
+  shard_count: 32

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+IMAGE_NAME=${1:-my-project}
+DOCKER_PLATFORM=${2:-linux/amd64}
+
+docker build --platform "$DOCKER_PLATFORM" -f benzhi.Dockerfile -t "$IMAGE_NAME:latest" .
+
+echo
+echo "Docker image '$IMAGE_NAME' built successfully for '$DOCKER_PLATFORM'."
+echo
+echo "Next step: docker run -it $IMAGE_NAME:latest"

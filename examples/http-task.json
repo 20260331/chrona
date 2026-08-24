@@ -1,0 +1,28 @@
+{
+  "name": "example-http-check",
+  "description": "Example task. Replace the URL with a reachable endpoint.",
+  "enabled": true,
+  "kind": "http",
+  "payload": {
+    "url": "https://example.com",
+    "method": "GET"
+  },
+  "required_capabilities": ["network:http"],
+  "schedule": {
+    "kind": "cron",
+    "expression": "*/15 * * * *",
+    "timezone": "UTC",
+    "misfire_policy": "run_once",
+    "max_catch_up_runs": 10
+  },
+  "retry": {
+    "max_attempts": 3,
+    "initial_backoff_seconds": 10,
+    "max_backoff_seconds": 300,
+    "multiplier": 2,
+    "jitter_ratio": 0.2
+  },
+  "concurrency_policy": "forbid",
+  "timeout_seconds": 30,
+  "labels": {"environment": "development"}
+}

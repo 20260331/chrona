@@ -1,0 +1,9 @@
+.git
+*.out
+*.test
+*.zip
+dist/
+node_modules/
+bin/
+coverage/
+tmp/

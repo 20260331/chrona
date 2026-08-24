@@ -45,8 +45,8 @@ func (p Policy) Validate(raw string) error {
 			return fmt.Errorf("host %q is not allowlisted", host)
 		}
 	}
-	if ip := net.ParseIP(host); ip != nil && !p.AllowPrivate && domain.IsPrivateAddress(host) && !ip.IsLoopback() {
-		return fmt.Errorf("private destination not allowed")
+	if ip := net.ParseIP(host); ip != nil && !p.AllowPrivate && (ip.IsLoopback() || domain.IsPrivateAddress(host)) {
+		return fmt.Errorf("destination not allowed")
 	}
 	return nil
 }

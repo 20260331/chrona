@@ -26,7 +26,7 @@ func IsPrivateAddress(host string) bool {
 	if ip == nil {
 		return false
 	}
-	return ip.IsPrivate() || ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.IsUnspecified()
+	return ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsUnspecified()
 }
 
 func HeaderAllowed(name string) bool {

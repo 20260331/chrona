@@ -38,7 +38,7 @@ func (t *Task) Normalize() {
 		t.Schedule.MisfirePolicy = "run_once"
 	}
 	if t.Schedule.MaxCatchUpRuns == 0 {
-		t.Schedule.MaxCatchUpRuns = 10
+		t.Schedule.MaxCatchUpRuns = 1
 	}
 	if t.Retry.MaxAttempts == 0 {
 		t.Retry = DefaultRetryPolicy()

@@ -17,6 +17,9 @@ func (a Agent) execute(parent context.Context, claim repository.Claim) {
 	done := make(chan struct{})
 	go a.renew(ctx, claim.Attempt.ID, done, cancel)
 	out := a.Handlers.Execute(ctx, claim)
+	if cancelled(ctx) {
+		return
+	}
 	if out.Detail != "" {
 		_ = a.Client.Logs(parent, claim.Attempt.ID, []repository.LogLine{{Sequence: 1, Stream: "system", Message: out.Detail}})
 	}

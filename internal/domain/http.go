@@ -12,9 +12,6 @@ func ValidateHTTPURL(raw string) error {
 	if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
 		return fmt.Errorf("url must be absolute http or https")
 	}
-	if u.User != nil {
-		return fmt.Errorf("url user credentials are not allowed")
-	}
 	if strings.Contains(u.Host, "@") {
 		return fmt.Errorf("invalid URL host")
 	}

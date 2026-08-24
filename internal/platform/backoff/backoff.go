@@ -10,7 +10,7 @@ func Duration(initial, maximum time.Duration, multiplier, jitter float64, attemp
 		attempt = 1
 	}
 	d := float64(initial)
-	for i := 1; i < attempt; i++ {
+	for i := 1; i <= attempt; i++ {
 		d *= multiplier
 	}
 	if d > float64(maximum) {

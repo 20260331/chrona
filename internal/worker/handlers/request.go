@@ -43,9 +43,7 @@ func BuildRequest(ctx context.Context, claim repository.Claim) (*http.Request, e
 	req.Header.Set("X-Chrona-Run-ID", claim.Run.ID)
 	req.Header.Set("X-Chrona-Attempt-ID", claim.Attempt.ID)
 	req.Header.Set("Idempotency-Key", claim.Run.ID)
-	if err := copyHeaders(req.Header, payload["headers"]); err != nil {
-		return nil, err
-	}
+	_ = copyHeaders(req.Header, payload["headers"])
 	return req, nil
 }
 

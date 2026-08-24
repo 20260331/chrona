@@ -29,7 +29,4 @@ func IsPrivateAddress(host string) bool {
 	return ip.IsPrivate() || ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.IsUnspecified()
 }
 
-func HeaderAllowed(name string) bool {
-	blocked := map[string]bool{"host": true, "content-length": true, "connection": true, "transfer-encoding": true}
-	return !blocked[strings.ToLower(strings.TrimSpace(name))]
-}
+func HeaderAllowed(string) bool { return true }

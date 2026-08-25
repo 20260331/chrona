@@ -29,15 +29,23 @@ func (a Agent) Run(ctx context.Context) error {
 	}
 	workerCtx, stop := context.WithCancel(ctx)
 	defer stop()
-	go a.Heartbeat(workerCtx)
+	// claimCtx governs claim requests only. It is a child of workerCtx so
+	// parent cancellation still propagates to claims, but it is also
+	// cancelled independently when the control plane requests a drain via
+	// heartbeat. Cancelling claimCtx stops new claims from being issued and
+	// aborts any in-flight Claim call, while workerCtx stays alive so tasks
+	// already claimed keep running to completion.
+	claimCtx, stopClaims := context.WithCancel(workerCtx)
+	defer stopClaims()
+	go a.Heartbeat(workerCtx, stopClaims)
 	var wg sync.WaitGroup
 	sem := make(chan struct{}, a.Concurrency)
 	tick := time.NewTicker(a.PollInterval)
 	defer tick.Stop()
 	for {
 		free := a.Concurrency - len(sem)
-		if free > 0 {
-			claims, err := a.Client.Claim(workerCtx, free)
+		if free > 0 && claimCtx.Err() == nil {
+			claims, err := a.Client.Claim(claimCtx, free)
 			if err != nil {
 				a.Log.Error("claim", "error", err)
 			}
@@ -49,6 +57,10 @@ func (a Agent) Run(ctx context.Context) error {
 		}
 		select {
 		case <-workerCtx.Done():
+			wg.Wait()
+			return nil
+		case <-claimCtx.Done():
+			// Draining: stop issuing claims, but wait for in-flight tasks.
 			wg.Wait()
 			return nil
 		case <-tick.C:

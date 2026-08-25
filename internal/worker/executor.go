@@ -20,7 +20,6 @@ func (a Agent) execute(parent context.Context, claim repository.Claim) {
 	if out.Detail != "" {
 		if err := a.Client.Logs(parent, claim.Attempt.ID, []repository.LogLine{{Sequence: 1, Stream: "system", Message: out.Detail}}); err != nil {
 			a.Log.Error("upload attempt log", "attempt", claim.Attempt.ID, "error", err)
-			return
 		}
 	}
 	close(done)

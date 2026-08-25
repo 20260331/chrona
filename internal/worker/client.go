@@ -43,14 +43,20 @@ func (c *Client) request(ctx context.Context, method, path string, body any, out
 	if resp.StatusCode >= 300 {
 		return fmt.Errorf("control plane returned %s", resp.Status)
 	}
+	// Callers that pass a nil out do not depend on a response body: a 2xx
+	// status (empty or otherwise) is a success. Callers that need to parse the
+	// response still pass a non-nil out and must not treat an empty body as
+	// success, so the empty-response check below only applies to them.
+	if out == nil {
+		return nil
+	}
 	if resp.ContentLength == 0 {
 		return fmt.Errorf("control plane returned an empty response")
 	}
 	return json.NewDecoder(resp.Body).Decode(out)
 }
 func (c *Client) Register(ctx context.Context, concurrency int) error {
-	var out map[string]any
-	return c.request(ctx, "POST", "/internal/v1/workers:register", map[string]any{"id": c.WorkerID, "capabilities": c.Capabilities, "concurrency": concurrency}, &out)
+	return c.request(ctx, "POST", "/internal/v1/workers:register", map[string]any{"id": c.WorkerID, "capabilities": c.Capabilities, "concurrency": concurrency}, nil)
 }
 func (c *Client) Claim(ctx context.Context, capacity int) ([]repository.Claim, error) {
 	var out struct {
@@ -60,8 +66,7 @@ func (c *Client) Claim(ctx context.Context, capacity int) ([]repository.Claim, e
 	return out.Items, err
 }
 func (c *Client) Start(ctx context.Context, attemptID string) error {
-	var out map[string]any
-	return c.request(ctx, "POST", "/internal/v1/attempts/"+attemptID+":start", nil, &out)
+	return c.request(ctx, "POST", "/internal/v1/attempts/"+attemptID+":start", nil, nil)
 }
 func (c *Client) Renew(ctx context.Context, attemptID string) (bool, error) {
 	var out struct {
@@ -71,12 +76,10 @@ func (c *Client) Renew(ctx context.Context, attemptID string) (bool, error) {
 	return out.Renewed, err
 }
 func (c *Client) Complete(ctx context.Context, attemptID string, outcome Outcome, retryAt *time.Time) error {
-	var out map[string]any
-	return c.request(ctx, "POST", "/internal/v1/attempts/"+attemptID+":complete", map[string]any{"classification": outcome.Classification, "detail": outcome.Detail, "result": outcome.Result, "retry_at": retryAt}, &out)
+	return c.request(ctx, "POST", "/internal/v1/attempts/"+attemptID+":complete", map[string]any{"classification": outcome.Classification, "detail": outcome.Detail, "result": outcome.Result, "retry_at": retryAt}, nil)
 }
 func (c *Client) Logs(ctx context.Context, attemptID string, lines []repository.LogLine) error {
-	var out map[string]any
-	return c.request(ctx, "POST", "/internal/v1/attempts/"+attemptID+":logs", map[string]any{"lines": lines}, &out)
+	return c.request(ctx, "POST", "/internal/v1/attempts/"+attemptID+":logs", map[string]any{"lines": lines}, nil)
 }
 func (c *Client) Heartbeat(ctx context.Context) (bool, error) {
 	var out struct {

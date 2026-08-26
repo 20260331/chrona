@@ -38,13 +38,27 @@ func (a Agent) Run(ctx context.Context) error {
 	tick := time.NewTicker(a.PollInterval)
 	defer tick.Stop()
 	for {
+		if a.draining.Load() {
+			a.Log.Info("worker draining; waiting for in-flight tasks to finish")
+			wg.Wait()
+			return nil
+		}
 		free := a.Concurrency - len(sem)
-		if free > 0 && !a.draining.Load() {
+		if free > 0 {
 			claims, err := a.Client.Claim(ctx, free)
 			if err != nil {
 				a.Log.Error("claim", "error", err)
 			}
 			for _, claim := range claims {
+				// A drain may have been requested between the claim request and
+				// its response. A claim returned at this point has only been
+				// leased, not started; dropping it leaves the attempt leased
+				// with a bounded lease that the control plane's lease-recovery
+				// re-queues, so no work is lost — but we must not start a new
+				// attempt once the control plane has asked us to drain.
+				if a.draining.Load() {
+					break
+				}
 				sem <- struct{}{}
 				wg.Add(1)
 				go func(c repository.Claim) { defer func() { <-sem; wg.Done() }(); a.execute(ctx, c) }(claim)

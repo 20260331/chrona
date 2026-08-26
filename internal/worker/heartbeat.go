@@ -13,6 +13,7 @@ func (a Agent) Heartbeat(ctx context.Context) {
 		if err != nil {
 			a.Log.Warn("heartbeat", "error", err)
 		} else if drain {
+			a.draining.Store(true)
 			a.Log.Info("control plane requested worker drain")
 		}
 		select {

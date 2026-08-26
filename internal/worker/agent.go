@@ -6,6 +6,7 @@ import (
 	"github.com/chrona/chrona/internal/worker/handlers"
 	"log/slog"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -15,6 +16,7 @@ type Agent struct {
 	Concurrency  int
 	PollInterval time.Duration
 	Log          *slog.Logger
+	draining     *atomic.Bool
 }
 
 func (a Agent) Run(ctx context.Context) error {
@@ -23,6 +25,9 @@ func (a Agent) Run(ctx context.Context) error {
 	}
 	if a.PollInterval <= 0 {
 		a.PollInterval = 2 * time.Second
+	}
+	if a.draining == nil {
+		a.draining = new(atomic.Bool)
 	}
 	if err := a.register(ctx); err != nil {
 		return err
@@ -34,7 +39,7 @@ func (a Agent) Run(ctx context.Context) error {
 	defer tick.Stop()
 	for {
 		free := a.Concurrency - len(sem)
-		if free > 0 {
+		if free > 0 && !a.draining.Load() {
 			claims, err := a.Client.Claim(ctx, free)
 			if err != nil {
 				a.Log.Error("claim", "error", err)
